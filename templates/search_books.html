@@ -1,17 +1,65 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>库存查询</h2>
+<h2>🔍 多条件图书检索</h2>
 
-<form method="POST" action="{{ url_for('search_books') }}">
-    <div class="search-box">
-        <input type="text" name="keyword" placeholder="请输入图书名称进行模糊查询" value="{{ keyword or '' }}">
-        <button type="submit" class="btn">🔍 查询</button>
-    </div>
-</form>
+<div class="filter-box">
+    <form method="POST" action="{{ url_for('search_books') }}">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="title">图书名称</label>
+                <input type="text" id="title" name="title" placeholder="请输入图书名称" value="{{ search_params.title if search_params else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="author">作者</label>
+                <input type="text" id="author" name="author" placeholder="请输入作者" value="{{ search_params.author if search_params else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="isbn">ISBN</label>
+                <input type="text" id="isbn" name="isbn" placeholder="请输入ISBN" value="{{ search_params.isbn if search_params else '' }}">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label for="category_id">分类</label>
+                <select id="category_id" name="category_id">
+                    <option value="">全部分类</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat['id'] }}" {% if search_params and search_params.category_id|string == cat['id']|string %}selected{% endif %}>{{ cat['name'] }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="publisher">出版社</label>
+                <input type="text" id="publisher" name="publisher" placeholder="请输入出版社" value="{{ search_params.publisher if search_params else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="status">借阅状态</label>
+                <select id="status" name="status">
+                    <option value="">全部状态</option>
+                    <option value="available" {% if search_params and search_params.status == 'available' %}selected{% endif %}>可借</option>
+                    <option value="unavailable" {% if search_params and search_params.status == 'unavailable' %}selected{% endif %}>已借完</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button type="submit" class="btn">🔍 检索</button>
+            <a href="{{ url_for('search_books') }}" class="btn btn-secondary">重置条件</a>
+        </div>
+    </form>
+</div>
 
-{% if keyword %}
-<h3 style="margin-top: 20px;">查询结果 (关键词: "{{ keyword }}")</h3>
+{% if search_params %}
+<div class="section-title">
+    <h3>📋 检索结果</h3>
+</div>
+
 {% if books %}
 <table>
     <thead>
@@ -19,9 +67,9 @@
             <th>ID</th>
             <th>图书名称</th>
             <th>作者</th>
+            <th>分类</th>
             <th>ISBN</th>
             <th>出版社</th>
-            <th>出版日期</th>
             <th>总数量</th>
             <th>可借数量</th>
             <th>状态</th>
@@ -33,9 +81,9 @@
             <td>{{ book['id'] }}</td>
             <td>{{ book['title'] }}</td>
             <td>{{ book['author'] }}</td>
+            <td>{{ book['category_name'] or '-' }}</td>
             <td>{{ book['isbn'] or '-' }}</td>
             <td>{{ book['publisher'] or '-' }}</td>
-            <td>{{ book['publish_date'] or '-' }}</td>
             <td>{{ book['quantity'] }}</td>
             <td>
                 {% if book['available'] > 0 %}
@@ -46,7 +94,7 @@
             </td>
             <td>
                 {% if book['available'] > 0 %}
-                <span class="status-badge status-returned">可借</span>
+                <span class="status-badge status-available">可借</span>
                 {% else %}
                 <span class="status-badge status-borrowed">已借完</span>
                 {% endif %}
@@ -55,11 +103,15 @@
         {% endfor %}
     </tbody>
 </table>
-<p style="margin-top: 10px; color: #666;">共找到 {{ books|length }} 本图书</p>
+<p style="margin-top: 15px; color: #666;">共找到 {{ books|length }} 本图书</p>
 {% else %}
-<p style="text-align: center; color: #666; padding: 40px;">未找到包含 "{{ keyword }}" 的图书，请尝试其他关键词</p>
+<div class="empty-state">
+    <p>未找到符合条件的图书</p>
+</div>
 {% endif %}
 {% else %}
-<p style="text-align: center; color: #666; padding: 40px;">请输入图书名称进行查询</p>
+<div class="empty-state">
+    <p>请输入检索条件</p>
+</div>
 {% endif %}
 {% endblock %}

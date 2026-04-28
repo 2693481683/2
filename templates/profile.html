@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>👤 个人中心</h2>
+
+<div class="stats-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="stat-card">
+        <h3>📖 当前借阅</h3>
+        <div class="stat-value">{{ current_borrows }}</div>
+        <div class="stat-label">本</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>✅ 已归还</h3>
+        <div class="stat-value" style="color: #4caf50;">{{ returned_borrows }}</div>
+        <div class="stat-label">本</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>⚠️ 已逾期</h3>
+        <div class="stat-value" style="color: #f44336;">{{ overdue_borrows }}</div>
+        <div class="stat-label">本</div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h3>📝 个人信息</h3>
+</div>
+
+<form method="POST" action="{{ url_for('profile') }}">
+    <div class="form-row">
+        <div class="form-group">
+            <label>用户名</label>
+            <input type="text" value="{{ user['username'] }}" disabled style="background-color: #f0f0f0;">
+        </div>
+        
+        <div class="form-group">
+            <label for="name">姓名</label>
+            <input type="text" id="name" name="name" value="{{ user['name'] }}">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>角色</label>
+            <input type="text" value="{{ roles.get(user['role'], user['role']) }}" disabled style="background-color: #f0f0f0;">
+        </div>
+        
+        <div class="form-group">
+            <label for="phone">联系电话</label>
+            <input type="text" id="phone" name="phone" value="{{ user['phone'] or '' }}">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="email">电子邮箱</label>
+            <input type="email" id="email" name="email" value="{{ user['email'] or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="new_password">新密码</label>
+            <input type="password" id="new_password" name="new_password" placeholder="不修改请留空">
+            <small style="color: #999;">如需修改密码请输入新密码（至少6位）</small>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="address">地址</label>
+        <textarea id="address" name="address">{{ user['address'] or '' }}</textarea>
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">保存修改</button>
+    </div>
+</form>
+
+{% if g.user['role'] == 'reader' and my_borrows %}
+<div class="section-title">
+    <h3>📚 我的借阅</h3>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>图书名称</th>
+            <th>借阅日期</th>
+            <th>到期日期</th>
+            <th>续借次数</th>
+            <th>状态</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in my_borrows %}
+        <tr>
+            <td>{{ record['book_title'] }}</td>
+            <td>{{ record['borrow_date'] }}</td>
+            <td>
+                {% if record['due_date'] < today and record['status'] == 'borrowed' %}
+                <span style="color: #dc3545; font-weight: bold;">{{ record['due_date'] }}</span>
+                {% else %}
+                {{ record['due_date'] }}
+                {% endif %}
+            </td>
+            <td>{{ record['renew_count'] }}</td>
+            <td>
+                {% if record['status'] == 'borrowed' %}
+                    {% if record['due_date'] < today %}
+                    <span class="status-badge status-overdue">已逾期</span>
+                    {% else %}
+                    <span class="status-badge status-borrowed">借阅中</span>
+                    {% endif %}
+                {% else %}
+                <span class="status-badge status-returned">已归还</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}

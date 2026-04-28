@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>👥 用户管理</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('add_user') }}" class="btn">+ 添加用户</a>
+    </div>
+</div>
+
+<div class="filter-box">
+    <form method="GET" action="{{ url_for('user_list') }}">
+        <div class="search-box">
+            <div class="form-group">
+                <label>角色</label>
+                <select name="role">
+                    <option value="">全部角色</option>
+                    {% for role_key, role_name in roles.items() %}
+                    <option value="{{ role_key }}" {% if selected_role == role_key %}selected{% endif %}>{{ role_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>关键词</label>
+                <input type="text" name="keyword" placeholder="姓名/用户名/电话/邮箱" value="{{ keyword }}">
+            </div>
+            <button type="submit" class="btn">🔍 筛选</button>
+            <a href="{{ url_for('user_list') }}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+{% if users %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>用户名</th>
+            <th>姓名</th>
+            <th>角色</th>
+            <th>电话</th>
+            <th>邮箱</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <td>{{ user['id'] }}</td>
+            <td>{{ user['username'] }}</td>
+            <td>{{ user['name'] }}</td>
+            <td><span class="status-badge {% if user['role'] == 'super_admin' %}status-overdue{% elif user['role'] == 'admin' %}status-due-soon{% else %}status-available{% endif %}">{{ roles.get(user['role'], user['role']) }}</span></td>
+            <td>{{ user['phone'] or '-' }}</td>
+            <td>{{ user['email'] or '-' }}</td>
+            <td>
+                {% if user['is_active'] %}
+                <span class="status-badge status-returned">正常</span>
+                {% else %}
+                <span class="status-badge status-borrowed">禁用</span>
+                {% endif %}
+            </td>
+            <td>
+                <div class="btn-group">
+                    <a href="{{ url_for('edit_user', user_id=user['id']) }}" class="btn btn-small btn-info">编辑</a>
+                    {% if g.user['role'] == 'super_admin' and user['id'] != g.user['id'] and user['role'] != 'super_admin' %}
+                    <form method="POST" action="{{ url_for('delete_user', user_id=user['id']) }}" style="display: inline;" onsubmit="return confirm('确定要禁用该用户吗？');">
+                        <button type="submit" class="btn btn-small btn-secondary">禁用</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p style="margin-top: 15px; color: #666;">共找到 {{ users|length }} 个用户</p>
+{% else %}
+<div class="empty-state">
+    <p>暂无用户信息</p>
+    <div class="btn-group" style="justify-content: center;">
+        <a href="{{ url_for('add_user') }}" class="btn">添加第一个用户</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📖 我的借阅</h2>
+
+<div class="stats-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="stat-card">
+        <h3>📖 当前借阅</h3>
+        <div class="stat-value">{{ borrowed_books|length }}</div>
+        <div class="stat-label">本</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>✅ 已归还</h3>
+        <div class="stat-value" style="color: #4caf50;">{{ returned_books|length }}</div>
+        <div class="stat-label">本</div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h3>📚 当前借阅</h3>
+</div>
+
+{% if borrowed_books %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>借阅日期</th>
+            <th>到期日期</th>
+            <th>续借次数</th>
+            <th>状态</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in borrowed_books %}
+        <tr>
+            <td>{{ record['id'] }}</td>
+            <td>{{ record['book_title'] }}</td>
+            <td>{{ record['author'] }}</td>
+            <td>{{ record['borrow_date'] }}</td>
+            <td>
+                {% if record['due_date'] < today %}
+                <span style="color: #dc3545; font-weight: bold;">{{ record['due_date'] }}</span>
+                {% else %}
+                {{ record['due_date'] }}
+                {% endif %}
+            </td>
+            <td>{{ record['renew_count'] }}</td>
+            <td>
+                {% if record['due_date'] < today %}
+                <span class="status-badge status-overdue">已逾期</span>
+                {% else %}
+                <span class="status-badge status-borrowed">借阅中</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 20px;">暂无当前借阅</p>
+{% endif %}
+
+<div class="section-title">
+    <h3>📋 借阅历史（最近20条）</h3>
+</div>
+
+{% if returned_books %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>借阅日期</th>
+            <th>归还日期</th>
+            <th>续借次数</th>
+            <th>状态</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in returned_books %}
+        <tr>
+            <td>{{ record['id'] }}</td>
+            <td>{{ record['book_title'] }}</td>
+            <td>{{ record['author'] }}</td>
+            <td>{{ record['borrow_date'] }}</td>
+            <td>{{ record['return_date'] }}</td>
+            <td>{{ record['renew_count'] }}</td>
+            <td>
+                <span class="status-badge status-returned">已归还</span>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 20px;">暂无借阅历史</p>
+{% endif %}
+
+<div class="section-title">
+    <h3>📋 借阅规则</h3>
+</div>
+
+<div class="alert info">
+    <strong>借阅规则说明：</strong><br><br>
+    <strong>1. 借阅期限：</strong>每本图书借阅期限为30天<br>
+    <strong>2. 续借规则：</strong>每本图书最多可续借2次，每次续借延长30天<br>
+    <strong>3. 逾期罚金：</strong>逾期每天收取0.5元罚金<br>
+    <strong>4. 借阅限制：</strong>每人最多同时借阅5本图书<br>
+    <strong>5. 丢失赔偿：</strong>如图书丢失，请联系管理员处理<br><br>
+    <strong>温馨提示：</strong>请按时归还图书，保持良好的借阅信用记录。
+</div>
+{% endblock %}

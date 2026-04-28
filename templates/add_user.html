@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>👤 添加用户</h2>
+
+<form method="POST" action="{{ url_for('add_user') }}">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="username">用户名 <span style="color: red;">*</span></label>
+            <input type="text" id="username" name="username" required placeholder="请设置用户名">
+        </div>
+        
+        <div class="form-group">
+            <label for="name">姓名 <span style="color: red;">*</span></label>
+            <input type="text" id="name" name="name" required placeholder="请输入真实姓名">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="password">密码 <span style="color: red;">*</span></label>
+            <input type="password" id="password" name="password" required placeholder="请设置密码（至少6位）">
+        </div>
+        
+        <div class="form-group">
+            <label for="role">角色</label>
+            <select id="role" name="role">
+                {% for role_key, role_name in roles.items() %}
+                <option value="{{ role_key }}" {% if role_key == 'reader' %}selected{% endif %}>{{ role_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="phone">联系电话</label>
+            <input type="text" id="phone" name="phone" placeholder="请输入联系电话">
+        </div>
+        
+        <div class="form-group">
+            <label for="email">电子邮箱</label>
+            <input type="email" id="email" name="email" placeholder="请输入电子邮箱">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="location_id">所属场馆</label>
+            <select id="location_id" name="location_id">
+                <option value="">请选择场馆</option>
+                {% for loc in locations %}
+                <option value="{{ loc['id'] }}">{{ loc['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>&nbsp;</label>
+            <div style="padding: 10px; background-color: #f8f9fa; border-radius: 8px; font-size: 0.9em;">
+                <strong>角色说明：</strong><br>
+                超级管理员：拥有所有权限<br>
+                图书管理员：可管理图书、用户、借阅<br>
+                读者：仅可查询图书和查看个人借阅记录
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="address">地址</label>
+        <textarea id="address" name="address" placeholder="请输入地址"></textarea>
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">添加用户</button>
+        <a href="{{ url_for('user_list') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</form>
+{% endblock %}

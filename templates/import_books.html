@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📤 Excel批量导入</h2>
+
+<div class="alert info">
+    <strong>说明：</strong>请上传Excel文件（.xlsx或.xls格式），文件需包含以下列：<br>
+    必填列：<strong>图书名称、作者</strong><br>
+    可选列：ISBN、出版社、出版日期、分类、场馆、数量、RFID标签、价格、书架号、简介
+</div>
+
+<form method="POST" action="{{ url_for('import_books') }}" enctype="multipart/form-data">
+    <div class="form-group">
+        <label for="file">选择Excel文件</label>
+        <input type="file" id="file" name="file" accept=".xlsx,.xls" required style="padding: 15px; border: 2px dashed #ddd; border-radius: 8px;">
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">开始导入</button>
+        <a href="{{ url_for('book_list') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</form>
+
+<div class="section-title">
+    <h3>📋 导入示例</h3>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>ISBN</th>
+            <th>出版社</th>
+            <th>分类</th>
+            <th>数量</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>红楼梦</td>
+            <td>曹雪芹</td>
+            <td>9787020002207</td>
+            <td>人民文学出版社</td>
+            <td>文学小说</td>
+            <td>5</td>
+        </tr>
+        <tr>
+            <td>Python编程从入门到实践</td>
+            <td>Eric Matthes</td>
+            <td>9787115428028</td>
+            <td>人民邮电出版社</td>
+            <td>科技图书</td>
+            <td>3</td>
+        </tr>
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📝 编辑图书</h2>
+
+<form method="POST" action="{{ url_for('edit_book', book_id=book['id']) }}">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="title">图书名称 <span style="color: red;">*</span></label>
+            <input type="text" id="title" name="title" required value="{{ book['title'] }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="author">作者 <span style="color: red;">*</span></label>
+            <input type="text" id="author" name="author" required value="{{ book['author'] }}">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="isbn">ISBN号</label>
+            <input type="text" id="isbn" name="isbn" value="{{ book['isbn'] or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="publisher">出版社</label>
+            <input type="text" id="publisher" name="publisher" value="{{ book['publisher'] or '' }}">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="publish_date">出版日期</label>
+            <input type="date" id="publish_date" name="publish_date" value="{{ book['publish_date'] or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="quantity">库存数量</label>
+            <input type="number" id="quantity" name="quantity" min="1" value="{{ book['quantity'] }}">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="category_id">分类</label>
+            <select id="category_id" name="category_id">
+                <option value="">请选择分类</option>
+                {% for cat in categories %}
+                <option value="{{ cat['id'] }}" {% if book['category_id'] == cat['id'] %}selected{% endif %}>{{ cat['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="location_id">场馆</label>
+            <select id="location_id" name="location_id">
+                <option value="">请选择场馆</option>
+                {% for loc in locations %}
+                <option value="{{ loc['id'] }}" {% if book['location_id'] == loc['id'] %}selected{% endif %}>{{ loc['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="rfid_tag">RFID标签</label>
+            <input type="text" id="rfid_tag" name="rfid_tag" value="{{ book['rfid_tag'] or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label for="shelf_number">书架号</label>
+            <input type="text" id="shelf_number" name="shelf_number" value="{{ book['shelf_number'] or '' }}">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="price">价格</label>
+            <input type="number" id="price" name="price" step="0.01" value="{{ book['price'] or '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label>当前状态</label>
+            <div style="padding: 10px; background-color: #f8f9fa; border-radius: 8px;">
+                <span>总数量：<strong>{{ book['quantity'] }}</strong> 本</span>
+                <span style="margin-left: 20px;">已借阅：<strong>{{ book['quantity'] - book['available'] }}</strong> 本</span>
+                <span style="margin-left: 20px;">可借：<strong>{{ book['available'] }}</strong> 本</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="description">图书简介</label>
+        <textarea id="description" name="description">{{ book['description'] or '' }}</textarea>
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">保存修改</button>
+        <a href="{{ url_for('book_list') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</form>
+{% endblock %}
