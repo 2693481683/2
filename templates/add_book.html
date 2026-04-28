@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>图书信息录入</h2>
+
+<form method="POST" action="{{ url_for('add_book') }}">
+    <div class="form-group">
+        <label for="title">图书名称 <span style="color: red;">*</span></label>
+        <input type="text" id="title" name="title" required placeholder="请输入图书名称">
+    </div>
+    
+    <div class="form-group">
+        <label for="author">作者 <span style="color: red;">*</span></label>
+        <input type="text" id="author" name="author" required placeholder="请输入作者">
+    </div>
+    
+    <div class="form-group">
+        <label for="isbn">ISBN号</label>
+        <input type="text" id="isbn" name="isbn" placeholder="请输入ISBN号（选填）">
+    </div>
+    
+    <div class="form-group">
+        <label for="publisher">出版社</label>
+        <input type="text" id="publisher" name="publisher" placeholder="请输入出版社（选填）">
+    </div>
+    
+    <div class="form-group">
+        <label for="publish_date">出版日期</label>
+        <input type="date" id="publish_date" name="publish_date">
+    </div>
+    
+    <div class="form-group">
+        <label for="quantity">库存数量</label>
+        <input type="number" id="quantity" name="quantity" min="1" value="1" placeholder="请输入库存数量">
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">添加图书</button>
+        <a href="{{ url_for('book_list') }}" class="btn btn-secondary">取消</a>
+    </div>
+</form>
+{% endblock %}

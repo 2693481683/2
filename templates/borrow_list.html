@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>借阅管理</h2>
+    <a href="{{ url_for('add_borrow') }}" class="btn">+ 借阅登记</a>
+</div>
+
+{% if borrow_records %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>图书名称</th>
+            <th>读者姓名</th>
+            <th>借阅日期</th>
+            <th>归还日期</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in borrow_records %}
+        <tr>
+            <td>{{ record['id'] }}</td>
+            <td>{{ record['book_title'] }}</td>
+            <td>{{ record['reader_name'] }}</td>
+            <td>{{ record['borrow_date'] }}</td>
+            <td>{{ record['return_date'] or '-' }}</td>
+            <td>
+                {% if record['status'] == 'borrowed' %}
+                <span class="status-badge status-borrowed">借阅中</span>
+                {% else %}
+                <span class="status-badge status-returned">已归还</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if record['status'] == 'borrowed' %}
+                <form method="POST" action="{{ url_for('return_book', record_id=record['id']) }}" style="display: inline;">
+                    <input type="hidden" name="return_date" value="{{ today }}">
+                    <button type="submit" class="btn btn-small btn-secondary" onclick="return confirm('确认归还该图书？');">归还登记</button>
+                </form>
+                {% else %}
+                <span style="color: #666;">已完成</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">暂无借阅记录</p>
+{% endif %}
+{% endblock %}
