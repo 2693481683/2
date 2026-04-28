@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>库存查询</h2>
+
+<form method="POST" action="{{ url_for('search_books') }}">
+    <div class="search-box">
+        <input type="text" name="keyword" placeholder="请输入图书名称进行模糊查询" value="{{ keyword or '' }}">
+        <button type="submit" class="btn">🔍 查询</button>
+    </div>
+</form>
+
+{% if keyword %}
+<h3 style="margin-top: 20px;">查询结果 (关键词: "{{ keyword }}")</h3>
+{% if books %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>ISBN</th>
+            <th>出版社</th>
+            <th>出版日期</th>
+            <th>总数量</th>
+            <th>可借数量</th>
+            <th>状态</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for book in books %}
+        <tr>
+            <td>{{ book['id'] }}</td>
+            <td>{{ book['title'] }}</td>
+            <td>{{ book['author'] }}</td>
+            <td>{{ book['isbn'] or '-' }}</td>
+            <td>{{ book['publisher'] or '-' }}</td>
+            <td>{{ book['publish_date'] or '-' }}</td>
+            <td>{{ book['quantity'] }}</td>
+            <td>
+                {% if book['available'] > 0 %}
+                <span style="color: #28a745; font-weight: bold;">{{ book['available'] }}</span>
+                {% else %}
+                <span style="color: #dc3545; font-weight: bold;">{{ book['available'] }}</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if book['available'] > 0 %}
+                <span class="status-badge status-returned">可借</span>
+                {% else %}
+                <span class="status-badge status-borrowed">已借完</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p style="margin-top: 10px; color: #666;">共找到 {{ books|length }} 本图书</p>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">未找到包含 "{{ keyword }}" 的图书，请尝试其他关键词</p>
+{% endif %}
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">请输入图书名称进行查询</p>
+{% endif %}
+{% endblock %}

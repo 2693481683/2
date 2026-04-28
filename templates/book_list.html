@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>图书管理</h2>
+    <a href="{{ url_for('add_book') }}" class="btn">+ 添加图书</a>
+</div>
+
+{% if books %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>ISBN</th>
+            <th>出版社</th>
+            <th>出版日期</th>
+            <th>总数量</th>
+            <th>可借数量</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for book in books %}
+        <tr>
+            <td>{{ book['id'] }}</td>
+            <td>{{ book['title'] }}</td>
+            <td>{{ book['author'] }}</td>
+            <td>{{ book['isbn'] or '-' }}</td>
+            <td>{{ book['publisher'] or '-' }}</td>
+            <td>{{ book['publish_date'] or '-' }}</td>
+            <td>{{ book['quantity'] }}</td>
+            <td>
+                {% if book['available'] > 0 %}
+                <span style="color: #28a745; font-weight: bold;">{{ book['available'] }}</span>
+                {% else %}
+                <span style="color: #dc3545; font-weight: bold;">{{ book['available'] }}</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">暂无图书信息，请先添加图书</p>
+{% endif %}
+{% endblock %}
