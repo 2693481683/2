@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📦 馆藏盘点</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('inventory_check_start') }}" class="btn" onclick="return confirm('确定要开始新的盘点吗？');">🚀 开始新盘点</a>
+    </div>
+</div>
+
+{% if checks %}
+<div class="section-title">
+    <h3>📋 历史盘点记录</h3>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>盘点日期</th>
+            <th>盘点人</th>
+            <th>图书总数</th>
+            <th>实际数量</th>
+            <th>差异数量</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for check in checks %}
+        <tr>
+            <td>{{ check['id'] }}</td>
+            <td>{{ check['check_date'] }}</td>
+            <td>{{ check['checker_name'] or '系统' }}</td>
+            <td>{{ check['expected_count'] }}</td>
+            <td>{{ check['actual_count'] }}</td>
+            <td>
+                {% set diff = check['expected_count'] - check['actual_count'] %}
+                {% if diff > 0 %}
+                <span style="color: #dc3545; font-weight: bold;">少 {{ diff }} 本</span>
+                {% elif diff < 0 %}
+                <span style="color: #28a745; font-weight: bold;">多 {{ -diff }} 本</span>
+                {% else %}
+                <span style="color: #28a745;">完全一致</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if check['status'] == 'in_progress' %}
+                <span class="status-badge status-borrowed">进行中</span>
+                {% else %}
+                <span class="status-badge status-returned">已完成</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if check['report_file'] %}
+                <a href="{{ url_for('inventory_check_report', check_id=check['id']) }}" class="btn btn-small btn-info">查看报告</a>
+                {% else %}
+                <span style="color: #999;">无报告</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p style="margin-top: 15px; color: #666;">共找到 {{ checks|length }} 条盘点记录</p>
+{% else %}
+<div class="empty-state">
+    <p>暂无盘点记录</p>
+    <div class="btn-group" style="justify-content: center;">
+        <a href="{{ url_for('inventory_check_start') }}" class="btn">开始第一次盘点</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="section-title">
+    <h3>💡 使用说明</h3>
+</div>
+
+<div class="alert info">
+    <strong>馆藏盘点功能说明：</strong><br><br>
+    <strong>RFID批量扫描盘点：</strong><br>
+    1. 确保系统已连接RFID读卡器<br>
+    2. 点击"开始新盘点"按钮创建盘点记录<br>
+    3. 使用RFID设备扫描所有图书标签<br>
+    4. 系统自动比对系统记录与实际库存<br>
+    5. 生成盘点差异报表<br><br>
+    <strong>注意事项：</strong><br>
+    • 盘点时请确保所有图书在馆<br>
+    • 已借出的图书不计入实际数量<br>
+    • 盘点报告可用于后续核查
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📚 添加图书</h2>
+
+<form method="POST" action="{{ url_for('add_book') }}">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="title">图书名称 <span style="color: red;">*</span></label>
+            <input type="text" id="title" name="title" required placeholder="请输入图书名称">
+        </div>
+        
+        <div class="form-group">
+            <label for="author">作者 <span style="color: red;">*</span></label>
+            <input type="text" id="author" name="author" required placeholder="请输入作者">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="isbn">ISBN号</label>
+            <input type="text" id="isbn" name="isbn" placeholder="请输入ISBN号">
+        </div>
+        
+        <div class="form-group">
+            <label for="publisher">出版社</label>
+            <input type="text" id="publisher" name="publisher" placeholder="请输入出版社">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="publish_date">出版日期</label>
+            <input type="date" id="publish_date" name="publish_date">
+        </div>
+        
+        <div class="form-group">
+            <label for="quantity">库存数量</label>
+            <input type="number" id="quantity" name="quantity" min="1" value="1" placeholder="请输入库存数量">
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="category_id">分类</label>
+            <select id="category_id" name="category_id">
+                <option value="">请选择分类</option>
+                {% for cat in categories %}
+                <option value="{{ cat['id'] }}">{{ cat['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="location_id">场馆</label>
+            <select id="location_id" name="location_id">
+                <option value="">请选择场馆</option>
+                {% for loc in locations %}
+                <option value="{{ loc['id'] }}">{{ loc['name'] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="rfid_tag">RFID标签</label>
+            <input type="text" id="rfid_tag" name="rfid_tag" placeholder="请输入RFID标签号">
+        </div>
+        
+        <div class="form-group">
+            <label for="shelf_number">书架号</label>
+            <input type="text" id="shelf_number" name="shelf_number" placeholder="请输入书架号">
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label for="price">价格</label>
+        <input type="number" id="price" name="price" step="0.01" placeholder="请输入价格">
+    </div>
+    
+    <div class="form-group">
+        <label for="description">图书简介</label>
+        <textarea id="description" name="description" placeholder="请输入图书简介"></textarea>
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">添加图书</button>
+        <a href="{{ url_for('book_list') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>🔔 消息提醒</h2>
+    <div class="btn-group">
+        <form method="POST" action="{{ url_for('read_all_alerts') }}" style="display: inline;">
+            <button type="submit" class="btn">✓ 全部标为已读</button>
+        </form>
+    </div>
+</div>
+
+{% if unread_count > 0 %}
+<div class="alert warning">
+    <strong>⚠️ 您有 {{ unread_count }} 条未读消息</strong>
+</div>
+{% endif %}
+
+{% if alerts %}
+<div class="notifications">
+    {% for alert in alerts %}
+    <div class="notification-item {% if not alert['is_read'] %}unread{% endif %}" onclick="location.href='{{ url_for('read_alert', alert_id=alert['id']) }}';" style="cursor: pointer;">
+        <div class="notification-icon">
+            {% if alert['alert_type'] == 'low_stock' %}
+            📦
+            {% elif alert['alert_type'] == 'overdue' %}
+            ⏰
+            {% else %}
+            🔔
+            {% endif %}
+        </div>
+        <div class="notification-content">
+            <div class="notification-title">
+                {% if alert['alert_type'] == 'low_stock' %}
+                <strong style="color: #ff9800;">【库存预警】</strong>
+                {% elif alert['alert_type'] == 'overdue' %}
+                <strong style="color: #f44336;">【逾期提醒】</strong>
+                {% else %}
+                <strong>【系统消息】</strong>
+                {% endif %}
+                {{ alert['message'] }}
+            </div>
+            <div class="notification-time">
+                发送时间：{{ alert['created_at'] }}
+                {% if alert['is_read'] %}
+                <span style="color: #999; margin-left: 10px;">✓ 已读</span>
+                {% else %}
+                <span style="color: #f44336; margin-left: 10px;">● 未读</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<p style="margin-top: 15px; color: #666;">共找到 {{ alerts|length }} 条消息</p>
+{% else %}
+<div class="empty-state">
+    <p>暂无消息提醒</p>
+</div>
+{% endif %}
+
+<div class="section-title">
+    <h3>📋 消息类型说明</h3>
+</div>
+
+<div class="stats-container" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+    <div class="stat-card">
+        <div style="font-size: 2em; margin-bottom: 10px;">📦</div>
+        <h3>库存预警</h3>
+        <p style="color: #666; font-size: 0.9em;">当图书可借数量低于设定阈值（默认2本）时，自动推送库存预警消息</p>
+    </div>
+    
+    <div class="stat-card">
+        <div style="font-size: 2em; margin-bottom: 10px;">⏰</div>
+        <h3>逾期提醒</h3>
+        <p style="color: #666; font-size: 0.9em;">当图书借阅逾期时，自动推送逾期提醒消息给管理员和相关读者</p>
+    </div>
+    
+    <div class="stat-card">
+        <div style="font-size: 2em; margin-bottom: 10px;">🔔</div>
+        <h3>系统消息</h3>
+        <p style="color: #666; font-size: 0.9em;">系统自动发送的各类通知消息</p>
+    </div>
+</div>
+{% endblock %}

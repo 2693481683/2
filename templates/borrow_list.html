@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📖 借阅管理</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('add_borrow') }}" class="btn">+ 借阅登记</a>
+        <a href="{{ url_for('export_borrows') }}" class="btn btn-success">📥 导出Excel</a>
+    </div>
+</div>
+
+<div class="filter-box">
+    <form method="GET" action="{{ url_for('borrow_list') }}">
+        <div class="search-box">
+            <div class="form-group">
+                <label>状态</label>
+                <select name="status">
+                    <option value="">全部状态</option>
+                    <option value="borrowed" {% if selected_status == 'borrowed' %}selected{% endif %}>借阅中</option>
+                    <option value="returned" {% if selected_status == 'returned' %}selected{% endif %}>已归还</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>关键词</label>
+                <input type="text" name="keyword" placeholder="图书名称/读者姓名/ISBN" value="{{ keyword }}">
+            </div>
+            <button type="submit" class="btn">🔍 筛选</button>
+            <a href="{{ url_for('borrow_list') }}" class="btn btn-secondary">重置</a>
+        </div>
+    </form>
+</div>
+
+{% if borrow_records %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>图书名称</th>
+            <th>读者姓名</th>
+            <th>借阅日期</th>
+            <th>到期日期</th>
+            <th>归还日期</th>
+            <th>续借次数</th>
+            <th>罚金</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in borrow_records %}
+        <tr>
+            <td>{{ record['id'] }}</td>
+            <td>{{ record['book_title'] }}</td>
+            <td>{{ record['user_name'] }}</td>
+            <td>{{ record['borrow_date'] }}</td>
+            <td>
+                {% if record['due_date'] < today and record['status'] == 'borrowed' %}
+                <span style="color: #dc3545; font-weight: bold;">{{ record['due_date'] }}</span>
+                {% elif record['due_date'] == today and record['status'] == 'borrowed' %}
+                <span style="color: #ffc107; font-weight: bold;">{{ record['due_date'] }}</span>
+                {% else %}
+                {{ record['due_date'] }}
+                {% endif %}
+            </td>
+            <td>{{ record['return_date'] or '-' }}</td>
+            <td>{{ record['renew_count'] }}</td>
+            <td>{% if record['fines'] > 0 %}<span style="color: #dc3545;">¥{{ record['fines'] }}</span>{% else %}¥0{% endif %}</td>
+            <td>
+                {% if record['status'] == 'borrowed' %}
+                    {% if record['due_date'] < today %}
+                    <span class="status-badge status-overdue">已逾期</span>
+                    {% else %}
+                    <span class="status-badge status-borrowed">借阅中</span>
+                    {% endif %}
+                {% else %}
+                <span class="status-badge status-returned">已归还</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if record['status'] == 'borrowed' %}
+                <div class="btn-group">
+                    <form method="POST" action="{{ url_for('return_book', record_id=record['id']) }}" style="display: inline;" onsubmit="return confirm('确认归还该图书吗？');">
+                        <input type="hidden" name="return_date" value="{{ today }}">
+                        <button type="submit" class="btn btn-small btn-success">归还</button>
+                    </form>
+                    {% if record['due_date'] >= today and record['renew_count'] < 2 %}
+                    <form method="POST" action="{{ url_for('renew_book', record_id=record['id']) }}" style="display: inline;" onsubmit="return confirm('确认续借该图书吗？');">
+                        <button type="submit" class="btn btn-small btn-info">续借</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% else %}
+                <span style="color: #999;">已完成</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+<p style="margin-top: 15px; color: #666;">共找到 {{ borrow_records|length }} 条借阅记录</p>
+{% else %}
+<div class="empty-state">
+    <p>暂无借阅记录</p>
+    <div class="btn-group" style="justify-content: center;">
+        <a href="{{ url_for('add_borrow') }}" class="btn">登记第一笔借阅</a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

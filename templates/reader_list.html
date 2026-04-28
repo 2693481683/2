@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2>读者管理</h2>
+    <a href="{{ url_for('add_reader') }}" class="btn">+ 读者注册</a>
+</div>
+
+{% if readers %}
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>姓名</th>
+            <th>电话</th>
+            <th>邮箱</th>
+            <th>地址</th>
+            <th>注册时间</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reader in readers %}
+        <tr>
+            <td>{{ reader['id'] }}</td>
+            <td>{{ reader['name'] }}</td>
+            <td>{{ reader['phone'] or '-' }}</td>
+            <td>{{ reader['email'] or '-' }}</td>
+            <td>{{ reader['address'] or '-' }}</td>
+            <td>{{ reader['created_at'][:10] if reader['created_at'] else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666; padding: 40px;">暂无读者信息，请先注册读者</p>
+{% endif %}
+{% endblock %}

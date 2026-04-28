@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>📖 借阅登记</h2>
+
+{% if not books or not readers %}
+<div class="alert warning">
+    <strong>提示：</strong>请先添加可借图书和读者后再进行借阅登记。
+</div>
+<div class="btn-group">
+    <a href="{{ url_for('add_book') }}" class="btn">添加图书</a>
+    <a href="{{ url_for('add_user') }}" class="btn btn-secondary">添加读者</a>
+</div>
+{% else %}
+<form method="POST" action="{{ url_for('add_borrow') }}">
+    <div class="form-row">
+        <div class="form-group">
+            <label for="book_id">选择图书 <span style="color: red;">*</span></label>
+            <select id="book_id" name="book_id" required>
+                <option value="">请选择图书</option>
+                {% for book in books %}
+                <option value="{{ book['id'] }}">{{ book['title'] }} (作者: {{ book['author'] }}, 分类: {{ book['category_name'] or '未分类' }}, 可借: {{ book['available'] }}本)</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="user_id">选择读者 <span style="color: red;">*</span></label>
+            <select id="user_id" name="user_id" required>
+                <option value="">请选择读者</option>
+                {% for user in users %}
+                <option value="{{ user['id'] }}">{{ user['name'] }} (用户名: {{ user['username'] }}, 电话: {{ user['phone'] or '未填写' }})</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="borrow_date">借阅日期 <span style="color: red;">*</span></label>
+            <input type="date" id="borrow_date" name="borrow_date" value="{{ today }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>借阅规则</label>
+            <div style="padding: 10px; background-color: #f8f9fa; border-radius: 8px; font-size: 0.9em;">
+                <p><strong>借阅期限：</strong>30天</p>
+                <p><strong>续借次数：</strong>最多可续借2次</p>
+                <p><strong>逾期罚金：</strong>每天0.5元</p>
+                <p><strong>借阅限制：</strong>每人最多同时借阅5本</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="btn-group">
+        <button type="submit" class="btn">登记借阅</button>
+        <a href="{{ url_for('borrow_list') }}" class="btn btn-secondary">返回列表</a>
+    </div>
+</form>
+{% endif %}
+{% endblock %}

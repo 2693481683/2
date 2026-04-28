@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>👋 欢迎回来，{{ g.user['name'] }}！</h2>
+
+<div class="stats-container" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+    <div class="stat-card">
+        <h3>📖 当前借阅</h3>
+        <div class="stat-value">{{ borrowed_books|length }}</div>
+        <div class="stat-label">本</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>✅ 已归还</h3>
+        <div class="stat-value" style="color: #4caf50;">{{ returned_books|length }}</div>
+        <div class="stat-label">本</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>⚠️ 已逾期</h3>
+        <div class="stat-value" style="color: #f44336;">{{ overdue_count }}</div>
+        <div class="stat-label">本</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>🔔 未读消息</h3>
+        <div class="stat-value" style="color: #ff9800;">{{ unread_alerts }}</div>
+        <div class="stat-label">条</div>
+    </div>
+</div>
+
+{% if overdue_count > 0 %}
+<div class="alert warning" style="background-color: #fff3e0; border-color: #ffb74d; color: #e65100;">
+    <strong>⚠️ 注意：</strong>您有 {{ overdue_count }} 本图书已逾期，请尽快归还或联系管理员。
+</div>
+{% endif %}
+
+{% if borrowed_books %}
+<div class="section-title">
+    <h3>📚 当前借阅的图书</h3>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>借阅日期</th>
+            <th>到期日期</th>
+            <th>续借次数</th>
+            <th>状态</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for record in borrowed_books %}
+        <tr>
+            <td>{{ record['book_title'] }}</td>
+            <td>{{ record['author'] }}</td>
+            <td>{{ record['borrow_date'] }}</td>
+            <td>
+                {% if record['due_date'] < current_time %}
+                <span style="color: #dc3545; font-weight: bold;">{{ record['due_date'] }}</span>
+                {% else %}
+                {{ record['due_date'] }}
+                {% endif %}
+            </td>
+            <td>{{ record['renew_count'] }}</td>
+            <td>
+                {% if record['due_date'] < current_time %}
+                <span class="status-badge status-overdue">已逾期</span>
+                {% else %}
+                <span class="status-badge status-borrowed">借阅中</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+
+<div class="section-title">
+    <h3>⚡ 快捷操作</h3>
+</div>
+
+<div class="stats-container" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+    <div class="stat-card" onclick="location.href='{{ url_for('reader_books') }}';" style="cursor: pointer;">
+        <div style="font-size: 3em; margin-bottom: 10px;">🔍</div>
+        <h3>图书检索</h3>
+        <p style="color: #666; font-size: 0.9em;">按书名、作者、ISBN等多条件检索图书</p>
+    </div>
+    
+    <div class="stat-card" onclick="location.href='{{ url_for('reader_borrows') }}';" style="cursor: pointer;">
+        <div style="font-size: 3em; margin-bottom: 10px;">📖</div>
+        <h3>我的借阅</h3>
+        <p style="color: #666; font-size: 0.9em;">查看我的借阅记录和当前借阅状态</p>
+    </div>
+    
+    <div class="stat-card" onclick="location.href='{{ url_for('alerts') }}';" style="cursor: pointer;">
+        <div style="font-size: 3em; margin-bottom: 10px;">🔔</div>
+        <h3>消息提醒</h3>
+        <p style="color: #666; font-size: 0.9em;">查看逾期提醒、库存预警等消息</p>
+    </div>
+    
+    <div class="stat-card" onclick="location.href='{{ url_for('profile') }}';" style="cursor: pointer;">
+        <div style="font-size: 3em; margin-bottom: 10px;">👤</div>
+        <h3>个人中心</h3>
+        <p style="color: #666; font-size: 0.9em;">查看和修改个人信息</p>
+    </div>
+</div>
+{% endblock %}

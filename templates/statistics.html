@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>📊 数据统计分析</h2>
+    <div class="btn-group">
+        <a href="{{ url_for('export_borrows') }}" class="btn btn-success">📥 导出借阅记录</a>
+        <a href="{{ url_for('export_books') }}" class="btn">📥 导出图书清单</a>
+    </div>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <h3>📈 借阅统计</h3>
+        <div class="stat-value">{{ total_borrows }}</div>
+        <div class="stat-label">总借阅次数</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>🔄 当前借阅</h3>
+        <div class="stat-value" style="color: #ff9800;">{{ active_borrows }}</div>
+        <div class="stat-label">借阅中</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>⚠️ 逾期提醒</h3>
+        <div class="stat-value" style="color: #f44336;">{{ overdue_count }}</div>
+        <div class="stat-label">已逾期</div>
+    </div>
+    
+    <div class="stat-card">
+        <h3>✅ 已归还</h3>
+        <div class="stat-value" style="color: #4caf50;">{{ returned_borrows }}</div>
+        <div class="stat-label">已完成</div>
+    </div>
+</div>
+
+<div class="section-title">
+    <h3>📚 分类统计</h3>
+</div>
+
+{% if category_stats %}
+<table>
+    <thead>
+        <tr>
+            <th>分类名称</th>
+            <th>图书数量</th>
+            <th>占比</th>
+            <th>借阅次数</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for stat in category_stats %}
+        <tr>
+            <td>{{ stat['category_name'] }}</td>
+            <td>{{ stat['book_count'] }}</td>
+            <td>
+                {% if total_books > 0 %}
+                {{ (stat['book_count'] / total_books * 100)|round(1) }}%
+                {% else %}
+                0%
+                {% endif %}
+            </td>
+            <td>{{ stat['borrow_count'] }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666;">暂无分类数据</p>
+{% endif %}
+
+<div class="section-title">
+    <h3>🏆 热门图书排行榜</h3>
+</div>
+
+{% if popular_books %}
+<table>
+    <thead>
+        <tr>
+            <th>排名</th>
+            <th>图书名称</th>
+            <th>作者</th>
+            <th>分类</th>
+            <th>借阅次数</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for book in popular_books %}
+        <tr>
+            <td>
+                {% if loop.index == 1 %}
+                <span style="color: #ffd700; font-weight: bold;">🥇 第1名</span>
+                {% elif loop.index == 2 %}
+                <span style="color: #c0c0c0; font-weight: bold;">🥈 第2名</span>
+                {% elif loop.index == 3 %}
+                <span style="color: #cd7f32; font-weight: bold;">🥉 第3名</span>
+                {% else %}
+                第{{ loop.index }}名
+                {% endif %}
+            </td>
+            <td>{{ book['title'] }}</td>
+            <td>{{ book['author'] }}</td>
+            <td>{{ book['category_name'] or '-' }}</td>
+            <td><strong style="color: #e91e63;">{{ book['borrow_count'] }}</strong> 次</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666;">暂无借阅数据</p>
+{% endif %}
+
+<div class="section-title">
+    <h3>👥 读者借阅排行</h3>
+</div>
+
+{% if active_readers %}
+<table>
+    <thead>
+        <tr>
+            <th>排名</th>
+            <th>读者姓名</th>
+            <th>借阅次数</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for reader in active_readers %}
+        <tr>
+            <td>第{{ loop.index }}名</td>
+            <td>{{ reader['name'] }}</td>
+            <td><strong style="color: #9c27b0;">{{ reader['borrow_count'] }}</strong> 次</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p style="text-align: center; color: #666;">暂无借阅数据</p>
+{% endif %}
+{% endblock %}
